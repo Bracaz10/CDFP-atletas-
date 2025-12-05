@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verificação do Atleta</title>
+</head>
+<body>
+<h2>Verificação</h2>
+<p>Introduza a password:</p>
+<input type="password" id="pw" />
+<button onclick="verify()">Entrar</button>
+<div id="content"></div>
+
+<script>
+const PASS = "CDFPfalcao25";
+const GOOGLE_SHEET_URL = "COLOCA_AQUI_O_LINK_DO_GOOGLE_SHEETS_CSV";
+
+async function verify() {
+    const p = document.getElementById('pw').value;
+    if (p !== PASS) return alert("Password incorreta");
+
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+
+    const csv = await fetch(GOOGLE_SHEET_URL).then(r => r.text());
+    const rows = csv.split("\n").map(r => r.split(","));
+    const a = rows.find(r => r[0] == id);
+
+    if (!a) return document.getElementById('content').innerHTML = "Atleta não encontrado.";
+
+    const [_, name, photo, dob, club, emergency] = a;
+
+    document.getElementById('content').innerHTML = `
+        <h2>Informação Válida ✔</h2>
+        <img src="${photo}" width="150" />
+        <p><strong>Nome:</strong> ${name}</p>
+        <p><strong>Data de nascimento:</strong> ${dob}</p>
+        <p><strong>Clube:</strong> ${club}</p>
+        <p><strong>Contacto emergência:</strong> ${emergency}</p>`;
+}
+</script>
+</body>
+</html>
